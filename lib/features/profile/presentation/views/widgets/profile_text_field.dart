@@ -1,5 +1,7 @@
 import 'package:bookly/constants.dart';
+import 'package:bookly/core/utils/styles.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ProfileTextField extends StatelessWidget {
   final TextEditingController controller;
@@ -28,9 +30,10 @@ class ProfileTextField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: TextStyle(
+          style: Styles.textStyle14.copyWith(
             color: kTextColor1,
-            fontSize: 14,
+            fontSize: 14.sp,
+
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -39,7 +42,11 @@ class ProfileTextField extends StatelessWidget {
           controller: controller,
           maxLines: maxLines,
           keyboardType: keyboardType,
-          style: TextStyle(color: kTextColor1, fontSize: 16),
+          style: Styles.textStyle16.copyWith(
+            color: kTextColor1,
+            fontSize: 16,
+            fontWeight: FontWeight.normal,
+          ),
           decoration: InputDecoration(
             hintText: hintText,
             hintStyle: TextStyle(

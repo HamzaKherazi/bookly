@@ -28,8 +28,8 @@ Future<void> main() async {
   setupDependencies();
   SupabaseClient supabase = getIt.get<SupabaseClient>();
   await supabase.auth.signInWithPassword(
-    email: 'xofeneh877@fidhost.com',
-    password: '1234',
+    email: 'goaal10official@gmail.com',
+    password: 'goaal10official@gmail.com',
   );
   runApp(const Bookly());
 }

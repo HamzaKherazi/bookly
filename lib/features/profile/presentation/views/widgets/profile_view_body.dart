@@ -1,6 +1,8 @@
 // profile_view_body.dart
 import 'package:bookly/core/utils/service_locator.dart';
+import 'package:bookly/features/profile/data/repos/profile_info_repo.dart';
 import 'package:bookly/features/profile/data/repos/stats_repo.dart';
+import 'package:bookly/features/profile/presentation/view_models/profile_avatar_cubit/profile_avatar_cubit.dart';
 import 'package:bookly/features/profile/presentation/view_models/stats_cubit/stats_cubit.dart';
 import 'package:bookly/features/profile/presentation/views/widgets/profile_avatar.dart';
 import 'package:bookly/features/profile/presentation/views/widgets/profile_header.dart';
@@ -26,13 +28,16 @@ class ProfileViewBody extends StatelessWidget {
               children: [
                 SizedBox(height: 12),
 
-                ProfileAvatar(
-                  name: 'Hamza Kherazi',
-                  email: 'hamza.kherazi@email.com',
+                BlocProvider(
+                  create: (context) => ProfileAvatarCubit(getIt.get<ProfileInfoRepo>())..getProfileAvatarInfo(),
+                  child: ProfileAvatar(
+                    
+                  ),
                 ),
                 SizedBox(height: 28),
                 BlocProvider(
-                  create: (context) => StatsCubit(getIt.get<StatsRepo>())..getStats(),
+                  create: (context) =>
+                      StatsCubit(getIt.get<StatsRepo>())..getStats(),
                   child: ProfileStats(),
                 ),
                 SizedBox(height: 32),

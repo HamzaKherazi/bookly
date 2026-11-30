@@ -1,105 +1,64 @@
 import 'dart:io';
 
 import 'package:bookly/constants.dart';
+import 'package:bookly/core/utils/styles.dart';
+import 'package:bookly/features/profile/presentation/view_models/profile_image_cubit/profile_image_cubit.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
-class ProfileImage extends StatefulWidget {
-  const ProfileImage({super.key});
+class ProfileImage extends StatelessWidget {
+  const ProfileImage({super.key, required this.imageUrl});
 
-  @override
-  State<ProfileImage> createState() => _ProfileImageState();
-}
+  final String? imageUrl;
 
-class _ProfileImageState extends State<ProfileImage> {
-  String? imagePath;
-  final ImagePicker picker = ImagePicker();
-
-  Future<void> pickImage() async {
+  Future<void> pickImage(BuildContext context, ImageSource source) async {
     try {
-      final XFile? image = await picker.pickImage(
-        source: ImageSource.gallery,
+      final image = await ImagePicker().pickImage(
+        source: source,
         maxWidth: 800,
         maxHeight: 800,
         imageQuality: 90,
       );
 
-      if (image != null) {
-        setState(() {
-          imagePath = image.path;
-        });
-        // TODO: Upload to server
+      if (image != null && context.mounted) {
+        context.read<ProfileImageCubit>().setProfileImage(image.path);
       }
     } catch (e) {
-      print('Error picking image: $e');
+      //implement later
     }
   }
 
-  void removeImage() {
-    setState(() {
-      imagePath = null;
-    });
-    // TODO: Notify server that image was removed
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Profile image removed'),
-        backgroundColor: Colors.orange,
-        duration: Duration(seconds: 2),
-      ),
-    );
-  }
-
-  void showImageOptions() {
+  void showImageOptions(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) => SafeArea(
+      builder: (sheetContext) => SafeArea(
         child: Wrap(
           children: [
             ListTile(
-              leading: const Icon(Icons.photo_library, color: kPrimaryColor),
-              title: const Text('Choose from Gallery'),
+              leading: const Icon(Icons.photo_library),
+              title: Text('Choose from Gallery', style: Styles.textStyle14),
               onTap: () {
-                Navigator.pop(context);
-                pickImage();
+                Navigator.pop(sheetContext);
+                pickImage(context, ImageSource.gallery);
               },
             ),
             ListTile(
-              leading: const Icon(Icons.camera_alt, color: kPrimaryColor),
-              title: const Text('Take Photo'),
-              onTap: () async {
-                Navigator.pop(context);
-                try {
-                  final XFile? image = await picker.pickImage(
-                    source: ImageSource.camera,
-                    maxWidth: 800,
-                    maxHeight: 800,
-                    imageQuality: 90,
-                  );
-                  if (image != null) {
-                    setState(() {
-                      imagePath = image.path;
-                    });
-                  }
-                } catch (e) {
-                  print('Error taking photo: $e');
-                }
+              leading: const Icon(Icons.camera_alt),
+              title: Text('Take Photo', style: Styles.textStyle14),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                pickImage(context, ImageSource.camera);
               },
             ),
-            if (imagePath != null)
-              ListTile(
-                leading: const Icon(Icons.delete_outline, color: Colors.red),
-                title: const Text(
-                  'Remove Photo',
-                  style: TextStyle(color: Colors.red),
-                ),
-                onTap: () {
-                  Navigator.pop(context);
-                  removeImage();
-                },
-              ),
+            ListTile(
+              leading: const Icon(Icons.delete_outline, color: Colors.red),
+              title: Text('Remove Photo', style: Styles.textStyle14),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                context.read<ProfileImageCubit>().removeProfileImage();
+              },
+            ),
           ],
         ),
       ),
@@ -108,51 +67,54 @@ class _ProfileImageState extends State<ProfileImage> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: showImageOptions,
-      child: Stack(
-        alignment: Alignment.bottomRight,
-        children: [
-          Container(
-            width: 120,
-            height: 120,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: kPrimaryColor, width: 3),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
-                  blurRadius: 15,
-                  offset: const Offset(0, 5),
+    return BlocBuilder<ProfileImageCubit, ProfileImageState>(
+      builder: (context, state) {
+        ImageProvider imageProvider;
+
+        if (state is ProfileImageSelected) {
+          imageProvider = FileImage(File(state.imagePath));
+        } else if (state is ProfileImageRemoved) {
+          imageProvider = const AssetImage('assets/images/person.png');
+        } else if (imageUrl != null && imageUrl!.isNotEmpty) {
+          imageProvider = FileImage(File(imageUrl!));
+        } else {
+          imageProvider = const AssetImage('assets/images/person.png');
+        }
+
+        return GestureDetector(
+          onTap: () => showImageOptions(context),
+          child: Stack(
+            alignment: Alignment.bottomRight,
+            children: [
+              Container(
+                width: 120,
+                height: 120,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: kPrimaryColor, width: 3),
+                  image: DecorationImage(
+                    image: imageProvider,
+                    fit: BoxFit.cover,
+                  ),
                 ),
-              ],
-              image: imagePath != null
-                  ? DecorationImage(
-                      image: FileImage(File(imagePath!)),
-                      fit: BoxFit.cover,
-                    )
-                  : const DecorationImage(
-                      image: AssetImage('assets/images/person.png'),
-                      fit: BoxFit.cover,
-                    ),
-            ),
+              ),
+              Container(
+                width: 36,
+                height: 36,
+                decoration: const BoxDecoration(
+                  color: kPrimaryColor,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.camera_alt,
+                  color: Colors.white,
+                  size: 18,
+                ),
+              ),
+            ],
           ),
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: kPrimaryColor,
-              shape: BoxShape.circle,
-              border: Border.all(color: kBackgroundColor, width: 3),
-            ),
-            child: IconButton(
-              padding: EdgeInsets.zero,
-              icon: const Icon(Icons.camera_alt, color: Colors.white, size: 18),
-              onPressed: showImageOptions,
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
