@@ -1,19 +1,19 @@
-class OrderFirstItemPreviewModel {
+class OrderHistoryItemPreviewModel {
   final String imageUrl;
   final String title;
   final String author;
   final double price;
   final int quantity;
 
-  OrderFirstItemPreviewModel({
+  OrderHistoryItemPreviewModel({
     required this.imageUrl,
     required this.title,
     required this.author,
     required this.price,
     required this.quantity,
   });
-  factory OrderFirstItemPreviewModel.fromJson(Map<String, dynamic> json) {
-    return OrderFirstItemPreviewModel(
+  factory OrderHistoryItemPreviewModel.fromJson(Map<String, dynamic> json) {
+    return OrderHistoryItemPreviewModel(
       imageUrl: json['imageUrl'],
       title: json['title'],
       author: json['author'],

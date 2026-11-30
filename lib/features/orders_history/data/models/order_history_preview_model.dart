@@ -1,11 +1,11 @@
-import 'package:bookly/features/orders_history/data/models/order_first_item_preview_model.dart';
+import 'package:bookly/features/orders_history/data/models/order_history_item_preview_model.dart';
 
 class OrderHistoryPreviewModel {
   final String orderId;
   final String date;
   final int totalItems;
   final String status;
-  final OrderFirstItemPreviewModel firstItem;
+  final OrderHistoryItemPreviewModel firstItem;
   final double totalAmount;
 
   OrderHistoryPreviewModel({
@@ -23,7 +23,7 @@ class OrderHistoryPreviewModel {
       date: json['date'],
       totalItems: json['totalItems'],
       status: json['status'],
-      firstItem: OrderFirstItemPreviewModel(
+      firstItem: OrderHistoryItemPreviewModel(
         imageUrl: json['firstItem']['imageUrl'],
         title: json['firstItem']['title'],
         author: json['firstItem']['author'],
