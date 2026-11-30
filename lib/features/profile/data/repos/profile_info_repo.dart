@@ -85,7 +85,6 @@ class ProfileInfoRepo {
         'email': user.email ?? '',
       });
 
-      print('Profile Avatar Info: ${profileAvatarInfo.firstName} ${profileAvatarInfo.lastName}, Email: ${profileAvatarInfo.email}, Image Path: ${profileAvatarInfo.imagePath}');
 
       return Right(profileAvatarInfo);
     } catch (e) {

@@ -3,7 +3,7 @@ import 'package:bookly/features/orders_history/data/models/order_first_item_prev
 class OrderHistoryPreviewModel {
   final String orderId;
   final String date;
-  final String totalItems;
+  final int totalItems;
   final String status;
   final OrderFirstItemPreviewModel firstItem;
   final double totalAmount;
